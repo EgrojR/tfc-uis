@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teorema Fundamental del Cálculo: acumulación y movimiento — Cálculo II UIS</title>
+<meta name="description" content="Applet interactivo para estudiar el Teorema Fundamental del Cálculo: la función de acumulación, su derivada y el movimiento rectilíneo. Cálculo II, Escuela de Matemáticas, Universidad Industrial de Santander.">
+<style>
+:root{
+  --verde:#006747; --verde-osc:#004632; --verde-claro:#c8e6d2; --verde-medio:#78b48c;
+  --azul:#00549f; --azul-claro:#d6e7f7; --azul-osc:#003463;
+  --rojo:#a01e28; --rojo-claro:#f8dee0; --ocre:#c49628; --ocre-claro:#f8eed2;
+  --bg:#ffffff; --bg2:#f5f7f6; --bg3:#eceff0; --txt:#1e1e1e; --txt2:#555c5a;
+  --linea:#d5dbd8; --sombra:0 1px 3px rgba(0,0,0,.10),0 6px 18px rgba(0,0,0,.05);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+html[data-tema="oscuro"]{
+  --verde:#3fae82; --verde-osc:#7fd0aa; --verde-claro:#183a2c; --verde-medio:#2c6b4e;
+  --azul:#67aef0; --azul-claro:#12293f; --azul-osc:#9ecbf5;
+  --rojo:#e8737f; --rojo-claro:#3a1a1e; --ocre:#e0b955; --ocre-claro:#3a3018;
+  --bg:#14181a; --bg2:#1c2124; --bg3:#252b2f; --txt:#e8ecea; --txt2:#a3adaa;
+  --linea:#333b3e; --sombra:0 1px 3px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{margin:0;background:var(--bg);color:var(--txt);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%}
+header{background:var(--verde-osc);color:#fff;padding:14px 18px;display:flex;
+  align-items:center;gap:14px;flex-wrap:wrap}
+html[data-tema="oscuro"] header{background:#0d211a}
+header h1{font-size:1.05rem;margin:0;font-weight:600;letter-spacing:.2px}
+header .sub{font-size:.78rem;opacity:.85;margin:0}
+header .marca{width:38px;height:38px;border:2px solid rgba(255,255,255,.55);
+  border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.72rem;flex:none}
+header .spacer{flex:1}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn{background:var(--bg3);border:1px solid var(--linea);border-radius:7px;
+  padding:6px 12px;cursor:pointer;transition:.15s}
+.btn:hover{background:var(--verde-claro);border-color:var(--verde)}
+.btn.pri{background:var(--verde);border-color:var(--verde);color:#fff}
+html[data-tema="oscuro"] .btn.pri{color:#0d211a}
+.btn.pri:hover{background:var(--verde-osc)}
+.btn-tema{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;
+  border-radius:7px;padding:5px 10px;cursor:pointer;font-size:.8rem}
+
+nav.tabs{display:flex;gap:2px;background:var(--bg2);border-bottom:1px solid var(--linea);
+  padding:0 12px;overflow-x:auto}
+nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;
+  padding:11px 15px;cursor:pointer;color:var(--txt2);font-weight:500;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--verde-osc);border-bottom-color:var(--verde);
+  font-weight:600}
+html[data-tema="oscuro"] nav.tabs button[aria-selected="true"]{color:var(--verde-osc)}
+.panel{display:none;padding:16px}
+.panel.on{display:block}
+
+.grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+
+.card{background:var(--bg2);border:1px solid var(--linea);border-radius:10px;
+  padding:14px;box-shadow:var(--sombra);margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:.82rem;text-transform:uppercase;letter-spacing:.7px;
+  color:var(--verde-osc);font-weight:700}
+html[data-tema="oscuro"] .card h2{color:var(--verde)}
+.card h3{margin:14px 0 6px;font-size:.95rem;color:var(--verde-osc)}
+html[data-tema="oscuro"] .card h3{color:var(--verde)}
+
+label.fld{display:block;margin:9px 0}
+label.fld > span{display:block;font-size:.76rem;color:var(--txt2);margin-bottom:3px;
+  text-transform:uppercase;letter-spacing:.4px}
+input[type=text],input[type=number],select,textarea{width:100%;padding:7px 9px;
+  border:1px solid var(--linea);border-radius:6px;background:var(--bg);}
+input[type=text],textarea{font-family:var(--mono);font-size:.9rem}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--verde);outline-offset:-1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+input[type=range]{width:100%;accent-color:var(--verde)}
+.chk{display:flex;align-items:center;gap:7px;margin:5px 0;font-size:.9rem;cursor:pointer}
+.chk input{accent-color:var(--verde);width:16px;height:16px}
+.presets{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.presets button{font-size:.78rem;padding:3px 8px;background:var(--bg3);
+  border:1px solid var(--linea);border-radius:20px;cursor:pointer;font-family:var(--mono)}
+.presets button:hover{background:var(--verde-claro);border-color:var(--verde)}
+
+.lienzo-wrap{background:var(--bg);border:1px solid var(--linea);border-radius:10px;
+  overflow:hidden;box-shadow:var(--sombra)}
+canvas{display:block;width:100%}
+
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;margin-top:12px}
+.res .v{background:var(--bg2);border:1px solid var(--linea);border-left:4px solid var(--verde);
+  border-radius:8px;padding:9px 11px}
+.res .v .k{font-size:.71rem;color:var(--txt2);text-transform:uppercase;letter-spacing:.5px}
+.res .v .n{font-family:var(--mono);font-size:1.02rem;font-weight:600;margin-top:2px;
+  overflow-wrap:anywhere}
+.res .v.L{border-left-color:var(--verde-medio)}
+.res .v.U{border-left-color:var(--verde-osc)}
+.res .v.R{border-left-color:var(--azul)}
+.res .v.I{border-left-color:var(--ocre)}
+.res .v.E{border-left-color:var(--rojo)}
+
+.aviso{border-radius:8px;padding:10px 12px;margin-top:12px;font-size:.88rem;
+  border:1px solid var(--ocre);background:var(--ocre-claro);color:var(--txt)}
+.aviso.err{border-color:var(--rojo);background:var(--rojo-claro)}
+.aviso.ok{border-color:var(--verde);background:var(--verde-claro)}
+.aviso b{color:var(--verde-osc)}
+html[data-tema="oscuro"] .aviso b{color:var(--verde)}
+
+table{width:100%;border-collapse:collapse;font-size:.85rem;font-family:var(--mono)}
+th,td{padding:5px 8px;border-bottom:1px solid var(--linea);text-align:right}
+th{background:var(--verde-osc);color:#fff;font-weight:600;text-align:right;
+  position:sticky;top:0;font-family:"Segoe UI",system-ui,sans-serif;font-size:.78rem}
+html[data-tema="oscuro"] th{background:#0d211a;color:var(--txt)}
+th:first-child,td:first-child{text-align:center}
+tbody tr:nth-child(even){background:var(--bg2)}
+.tabla-scroll{max-height:340px;overflow:auto;border:1px solid var(--linea);border-radius:8px}
+
+details{border:1px solid var(--linea);border-radius:8px;padding:8px 12px;margin-top:12px;
+  background:var(--bg2)}
+summary{cursor:pointer;font-weight:600;color:var(--verde-osc);font-size:.9rem}
+html[data-tema="oscuro"] summary{color:var(--verde)}
+
+.prosa{max-width:78ch}
+.prosa p{margin:.7em 0}
+.prosa ul,.prosa ol{margin:.6em 0;padding-left:1.4em}
+.prosa li{margin:.3em 0}
+.mat{font-family:var(--mono);background:var(--bg3);padding:1px 5px;border-radius:4px;
+  font-size:.92em}
+.formula{background:var(--bg2);border-left:4px solid var(--verde);padding:10px 14px;
+  margin:12px 0;font-family:var(--mono);font-size:.95rem;overflow-x:auto;border-radius:0 8px 8px 0}
+.badge{display:inline-block;background:var(--verde);color:#fff;border-radius:20px;
+  padding:1px 10px;font-size:.75rem;font-weight:600;margin-right:6px}
+html[data-tema="oscuro"] .badge{color:#0d211a}
+footer{padding:18px;text-align:center;font-size:.78rem;color:var(--txt2);
+  border-top:1px solid var(--linea);margin-top:20px}
+.asig-caja{border:1px solid var(--verde);border-radius:10px;padding:0;overflow:hidden;
+  margin-bottom:12px}
+.asig-caja > .cab{background:var(--verde);color:#fff;padding:7px 12px;font-weight:600;
+  font-size:.9rem;display:flex;justify-content:space-between;align-items:center;gap:10px}
+html[data-tema="oscuro"] .asig-caja > .cab{color:#0d211a}
+.asig-caja > .cuerpo{padding:11px 13px;background:var(--bg2)}
+.asig-caja .cab button{font-size:.76rem;padding:3px 10px;border-radius:20px;border:0;
+  background:rgba(255,255,255,.9);color:var(--verde-osc);cursor:pointer;font-weight:600}
+.leyenda{display:flex;flex-wrap:wrap;gap:14px;font-size:.82rem;margin-top:10px;color:var(--txt2)}
+.leyenda i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:5px;
+  vertical-align:-2px}
+/* ---------- añadidos de este applet ---------- */
+label.fld > span{text-transform:none;letter-spacing:.2px;font-size:.8rem}
+.res{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.res .v .k{text-transform:none;letter-spacing:.1px;font-size:.76rem}
+.nota{font-size:.8rem;color:var(--txt2);margin:8px 0 0}
+.leyenda i.rayado{background:repeating-linear-gradient(135deg,#a01e28 0 1.5px,#f8dee0 1.5px 5px);
+  border:1px solid #a01e28}
+.asig-caja .cab small{font-weight:400;opacity:.9}
+.asig-caja .cuerpo p{margin:.45em 0}
+.avance{display:flex;flex-wrap:wrap;gap:4px 18px}
+sub,sup{font-size:.72em;line-height:0}
+#salidaAsig > .aviso{margin:0 0 12px}
+/* En pantallas angostas: función, deslizador (fijo arriba), gráficas, opciones, lectura. */
+@media(max-width:900px){
+  .grid{gap:0}
+  .grid > .col{display:contents}
+  .c-func{order:1} .c-desl{order:2} .graficas{order:3} .c-opc{order:4} .lectura{order:5}
+  .graficas{margin-bottom:14px}
+  .c-desl{position:sticky;top:0;z-index:5;padding:8px 12px 10px;margin-bottom:10px}
+  .c-desl h2,.c-desl .nota{display:none}
+  .c-desl label.fld{margin:0 0 4px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="marca">UIS</div>
+  <div>
+    <h1>El Teorema Fundamental del Cálculo: acumulación y movimiento</h1>
+    <p class="sub">Cálculo II · Escuela de Matemáticas · Universidad Industrial de Santander</p>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn-tema" id="btnTema" type="button">Tema</button>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true"  data-p="acum">Acumulación</button>
+  <button role="tab" aria-selected="false" data-p="mov">Movimiento</button>
+  <button role="tab" aria-selected="false" data-p="asig">Mi asignación</button>
+  <button role="tab" aria-selected="false" data-p="guia">Guía teórica</button>
+</nav>
+
+<!-- ==================================================================== -->
+<section class="panel on" id="p-acum">
+<div class="grid">
+
+  <div class="col">
+    <div class="card c-func">
+      <h2>Función que se acumula</h2>
+      <label class="fld"><span>Cómo se da la función f</span>
+        <select id="aTipo">
+          <option value="formula">Fórmula f(t)</option>
+          <option value="poli">Gráfica poligonal (vértices)</option>
+        </select></label>
+
+      <label class="fld" id="fldAF"><span>f(t) =</span>
+        <input type="text" id="aF" value="t^2-5t+4" spellcheck="false" autocapitalize="off"></label>
+      <div class="presets" id="aPresets"></div>
+
+      <label class="fld" id="fldAV" hidden><span>Vértices (t, y), en orden</span>
+        <textarea id="aV" rows="2" spellcheck="false">(0,2) (1,2) (2,4) (3,0) (5,-2) (6,-2) (7,0)</textarea></label>
+      <div class="presets" id="aPresetsV" hidden></div>
+
+      <div class="row2" style="margin-top:10px" id="filaVentana">
+        <label class="fld"><span>Ventana: t desde</span><input type="text" id="aT0" value="0" autocapitalize="off"></label>
+        <label class="fld"><span>hasta</span><input type="text" id="aT1" value="5" autocapitalize="off"></label>
+      </div>
+      <label class="fld"><span>Límite inferior a</span><input type="text" id="aA" value="0" autocapitalize="off"></label>
+      <div id="aErr"></div>
+    </div>
+
+    <div class="card c-desl">
+      <h2>Extremo variable</h2>
+      <label class="fld"><span>x = <b id="aXeti">2</b></span>
+        <input type="range" id="aXs" min="0" max="5" step="0.01" value="2"></label>
+      <div class="row2">
+        <input type="text" id="aXn" value="2" inputmode="decimal" aria-label="Valor de x" autocapitalize="off">
+        <button class="btn" id="aAnim" type="button">▶ Animar x</button>
+      </div>
+      <p class="nota">Arrastra el deslizador o escribe el valor de x (se aceptan expresiones como <span class="mat">pi/2</span>).</p>
+    </div>
+
+    <div class="card c-opc">
+      <h2>Cociente incremental</h2>
+      <label class="fld"><span>Incremento h</span><input type="text" id="aH" value="0.5" autocapitalize="off"></label>
+      <div class="presets" id="aHchips"></div>
+      <label class="chk" style="margin-top:10px"><input type="checkbox" id="aVerFr" checked> Mostrar la franja de x a x + h y la recta secante</label>
+      <label class="chk"><input type="checkbox" id="aVerTg" checked> Mostrar la recta tangente a F en x</label>
+      <label class="chk"><input type="checkbox" id="aVerRej" checked> Rejilla</label>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="graficas">
+    <div class="lienzo-wrap"><canvas id="aCv1" height="290"></canvas></div>
+    <div class="lienzo-wrap" style="margin-top:10px"><canvas id="aCv2" height="290"></canvas></div>
+    <div class="leyenda">
+      <span><i style="background:#a01e28"></i>gráfica de y = f(t)</span>
+      <span><i style="background:#c8e6d2;border:1px solid #006747"></i>área sobre el eje (suma)</span>
+      <span><i class="rayado"></i>área bajo el eje (resta)</span>
+      <span><i style="background:#c49628"></i>franja de x a x + h y secante</span>
+      <span><i style="background:#00549f"></i>gráfica de y = F(x)</span>
+      <span><i style="background:#004632"></i>tangente a F en x</span>
+    </div>
+    </div>
+
+    <div class="lectura">
+    <div class="res" id="aRes"></div>
+    <div id="aAvisos"></div>
+
+    <details>
+      <summary>Tabla de valores de la función de acumulación</summary>
+      <div class="tabla-scroll" style="margin-top:10px"><table id="aTbl"></table></div>
+    </details>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ==================================================================== -->
+<section class="panel" id="p-mov">
+<div class="grid">
+
+  <div class="col">
+    <div class="card c-func">
+      <h2>Velocidad y posición inicial</h2>
+      <label class="fld"><span>v(t) = (en m/s)</span>
+        <input type="text" id="mV" value="t^2-5t+4" spellcheck="false" autocapitalize="off"></label>
+      <div class="presets" id="mPresets"></div>
+      <div class="row2" style="margin-top:10px">
+        <label class="fld"><span>Tiempo final T (s)</span><input type="text" id="mT" value="5" autocapitalize="off"></label>
+        <label class="fld"><span>Posición inicial s(0) (m)</span><input type="text" id="mS0" value="1" autocapitalize="off"></label>
+      </div>
+      <div id="mErr"></div>
+    </div>
+
+    <div class="card c-desl">
+      <h2>Instante</h2>
+      <label class="fld"><span>t = <b id="mTeti">0</b> s</span>
+        <input type="range" id="mTs" min="0" max="5" step="0.01" value="0"></label>
+      <div class="row2">
+        <input type="text" id="mTn" value="0" inputmode="decimal" aria-label="Valor de t" autocapitalize="off">
+        <button class="btn pri" id="mAnim" type="button">▶ Animar</button>
+      </div>
+      <p class="nota">La partícula se mueve sobre una recta horizontal; el sentido positivo es hacia la derecha.</p>
+    </div>
+
+    <div class="card c-opc">
+      <h2>Dibujo</h2>
+      <label class="chk"><input type="checkbox" id="mVerS" checked> Gráfica de la posición s(t)</label>
+      <label class="chk"><input type="checkbox" id="mVerD" checked> Gráfica de la distancia recorrida</label>
+      <label class="chk"><input type="checkbox" id="mVerRej" checked> Rejilla</label>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="graficas">
+    <div class="lienzo-wrap"><canvas id="mCv0" height="160"></canvas></div>
+    <div class="lienzo-wrap" style="margin-top:10px"><canvas id="mCv1" height="260"></canvas></div>
+    <div class="lienzo-wrap" style="margin-top:10px"><canvas id="mCv2" height="240"></canvas></div>
+    <div class="leyenda">
+      <span><i style="background:#a01e28"></i>velocidad v(t)</span>
+      <span><i style="background:#c8e6d2;border:1px solid #006747"></i>v &gt; 0: avanza hacia la derecha</span>
+      <span><i class="rayado"></i>v &lt; 0: retrocede hacia la izquierda</span>
+      <span><i style="background:#00549f"></i>posición s(t)</span>
+      <span><i style="background:#c49628"></i>distancia recorrida</span>
+    </div>
+    </div>
+
+    <div class="lectura">
+    <div class="res" id="mRes"></div>
+    <div id="mAvisos"></div>
+
+    <details>
+      <summary>Tabla de tramos entre cambios de sentido, en [0, T]</summary>
+      <div class="tabla-scroll" style="margin-top:10px"><table id="mTbl"></table></div>
+    </details>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ==================================================================== -->
+<section class="panel" id="p-asig">
+  <div class="card">
+    <h2>Ejercicios individuales</h2>
+    <p style="max-width:70ch">Escribe tu <b>código estudiantil</b> (7 dígitos) y pulsa
+    <b>Buscar</b>. Obtendrás los datos de tus tres ejercicios del taller: la regla es
+    una fórmula aritmética sobre el código, no una lista de nombres. El código se
+    recuerda en este navegador, para que no tengas que escribirlo cada vez que vuelvas.</p>
+    <div class="row2" style="max-width:420px">
+      <label class="fld"><span>Código estudiantil</span>
+        <input type="text" id="codigo" inputmode="numeric" placeholder="2253767"></label>
+      <label class="fld" style="align-self:end">
+        <button class="btn pri" id="btnBuscar" type="button" style="width:100%">Buscar</button></label>
+    </div>
+  </div>
+  <div id="salidaAsig"></div>
+</section>
+
+<!-- ==================================================================== -->
+<section class="panel" id="p-guia">
+  <div class="card prosa">
+    <h2>1. La función de acumulación</h2>
+    <p>Sea <span class="mat">f</span> una función continua en <span class="mat">[a, b]</span>.
+    Para cada <span class="mat">x</span> de ese intervalo se acumula la integral de
+    <span class="mat">f</span> desde <span class="mat">a</span> hasta el extremo variable
+    <span class="mat">x</span>:</p>
+    <div class="formula">F(x) = ∫<sub>a</sub><sup>x</sup> f(t) dt   (función de acumulación)</div>
+    <p>El número <span class="mat">F(x)</span> es el <b>área con signo</b> entre la gráfica de
+    <span class="mat">f</span> y el eje <span class="mat">t</span>, desde
+    <span class="mat">a</span> hasta <span class="mat">x</span>: lo que queda sobre el eje
+    suma y lo que queda bajo el eje resta. Siempre <span class="mat">F(a) = 0</span>. La
+    variable de integración es <span class="mat">t</span>; la variable de la función
+    <span class="mat">F</span> es el extremo <span class="mat">x</span>. Si
+    <span class="mat">x &lt; a</span>, se usa
+    <span class="mat">∫<sub>a</sub><sup>x</sup> f = −∫<sub>x</sub><sup>a</sup> f</span>.</p>
+    <p>En la pestaña <b>Acumulación</b>, la gráfica de arriba muestra el área que se
+    acumula y la de abajo muestra el valor acumulado <span class="mat">F(x)</span>.</p>
+
+    <h2 style="margin-top:22px">2. Primer Teorema Fundamental: derivar deshace lo que la integral acumuló</h2>
+    <div class="formula">Si f es continua en [a, b], entonces F es derivable y F′(x) = f(x) para todo x de [a, b].</div>
+    <p><b>La idea.</b> Por la aditividad de la integral,
+    <span class="mat">F(x + h) − F(x) = ∫<sub>x</sub><sup>x+h</sup> f(t) dt</span>: es el área
+    de la franja que va de <span class="mat">x</span> a <span class="mat">x + h</span>. Al
+    dividirla por <span class="mat">h</span> se obtiene el <b>valor promedio</b> de
+    <span class="mat">f</span> en la franja,</p>
+    <div class="formula">[F(x + h) − F(x)] / h = (1/h) ∫<sub>x</sub><sup>x+h</sup> f(t) dt = f(c<sub>h</sub>),   con c<sub>h</sub> entre x y x + h.</div>
+    <p>Cuando <span class="mat">h → 0</span>, el punto <span class="mat">c<sub>h</sub></span>
+    queda atrapado entre <span class="mat">x</span> y <span class="mat">x + h</span>; como
+    <span class="mat">f</span> es continua, <span class="mat">f(c<sub>h</sub>) → f(x)</span>.
+    Compruébalo con los botones <span class="mat">h = 1, 0.5, 0.1, 0.01, 0.001</span>: la
+    recta secante se convierte en la tangente.</p>
+    <p><b>Consecuencias</b> que se leen en la gráfica de <span class="mat">f</span>:</p>
+    <ul>
+      <li><span class="mat">F</span> crece donde <span class="mat">f &gt; 0</span> y decrece
+        donde <span class="mat">f &lt; 0</span>.</li>
+      <li>Donde <span class="mat">f</span> cambia de positiva a negativa,
+        <span class="mat">F</span> tiene un máximo local; donde cambia de negativa a
+        positiva, un mínimo local.</li>
+      <li>Como <span class="mat">F″ = f′</span>, la gráfica de <span class="mat">F</span> es
+        cóncava hacia arriba donde <span class="mat">f</span> crece.</li>
+      <li>Cambiar el límite inferior <span class="mat">a</span> solo le suma una constante a
+        <span class="mat">F</span>: la gráfica sube o baja, pero <span class="mat">F′</span>
+        no cambia.</li>
+    </ul>
+
+    <h2 style="margin-top:22px">3. Segundo Teorema Fundamental: la integral de una razón de cambio es el cambio neto</h2>
+    <div class="formula">Si F′(x) = f(x) para todo x de [a, b], entonces ∫<sub>a</sub><sup>b</sup> f(t) dt = F(b) − F(a).</div>
+    <p>Conocida una antiderivada, la integral definida se calcula con una resta. Leído
+    al revés: si se conoce la razón de cambio <span class="mat">F′</span> de una cantidad,
+    su integral es el cambio neto <span class="mat">F(b) − F(a)</span> de esa cantidad.</p>
+
+    <h2 style="margin-top:22px">4. Movimiento rectilíneo</h2>
+    <p>Si <span class="mat">s(t)</span> es la posición de una partícula que se mueve sobre
+    una recta, su velocidad es <span class="mat">v(t) = s′(t)</span>. El Segundo Teorema
+    Fundamental, aplicado a la posición, da el <b>desplazamiento</b> (cambio neto de
+    posición):</p>
+    <div class="formula">∫<sub>a</sub><sup>b</sup> v(t) dt = s(b) − s(a)</div>
+    <p>La partícula se mueve hacia la derecha cuando <span class="mat">v &gt; 0</span> y
+    hacia la izquierda cuando <span class="mat">v &lt; 0</span>. La <b>distancia total
+    recorrida</b> cuenta todo el camino, de ida y de vuelta:</p>
+    <div class="formula">distancia = ∫<sub>a</sub><sup>b</sup> |v(t)| dt</div>
+    <p>Para calcularla se parte el intervalo en los instantes en que
+    <span class="mat">v</span> cambia de signo y se suman los valores absolutos de las
+    integrales. La posición es la posición inicial más la función de acumulación de la
+    velocidad:</p>
+    <div class="formula">s(t) = s(0) + ∫<sub>0</sub><sup>t</sup> v(u) du</div>
+    <p>En la pestaña <b>Movimiento</b> se ven a la vez la partícula sobre la recta, las
+    áreas bajo la gráfica de <span class="mat">v</span> y la gráfica de
+    <span class="mat">s</span>.</p>
+
+    <h2 style="margin-top:22px">5. Cómo se escriben las funciones</h2>
+    <p>Operadores <span class="mat">+ − * / ^</span>, paréntesis y multiplicación
+    implícita (<span class="mat">2t</span>, <span class="mat">3sen(t)</span>,
+    <span class="mat">t(t+1)</span>). La variable se puede escribir
+    <span class="mat">t</span> o <span class="mat">x</span>. Constantes
+    <span class="mat">pi</span> y <span class="mat">e</span>. Funciones:
+    <span class="mat">sen</span>, <span class="mat">cos</span>, <span class="mat">tan</span>,
+    <span class="mat">arcsen</span>, <span class="mat">arctan</span>,
+    <span class="mat">exp</span>, <span class="mat">ln</span>, <span class="mat">sqrt</span>,
+    <span class="mat">abs</span>, entre otras. Una gráfica poligonal se da con sus vértices:
+    <span class="mat">(0,2) (1,2) (2,4) (3,0)</span>.</p>
+
+    <h2 style="margin-top:22px">6. Cómo se calculan los números</h2>
+    <p>Las integrales se calculan con cuadratura adaptativa de Simpson (tolerancia
+    10⁻¹²), partiendo el intervalo en los vértices de las gráficas poligonales; los
+    cambios de signo se localizan por bisección. Para polinomios de grado menor o igual
+    que tres y para gráficas poligonales el resultado coincide con el exacto hasta la
+    precisión mostrada. Son <em>valores numéricos de referencia</em>: sirven para
+    comparar, no sustituyen el razonamiento que debes escribir.</p>
+    <p style="font-size:.85rem;color:var(--txt2)">Fuentes de la teoría: notas de clase de
+    Cálculo II (UIS), capítulo «Antiderivadas y la integral definida», sección «Relación
+    entre integración y derivación: Teorema Fundamental del Cálculo», y sus ejercicios
+    R-38 a R-47; Smith, Minton y Rafhi, <em>Cálculo. Trascendentes tempranas</em>,
+    5.ª ed., McGraw-Hill, 2018, sección 4.5.</p>
+  </div>
+</section>
+
+<footer>
+  Applet de código abierto para el curso Cálculo&nbsp;II (20253) · Curso de fortalecimiento, grupo CF1 ·
+  Prof. Jorge A. Rojas G. · Escuela de Matemáticas, UIS<br>
+  Construido sin librerías externas: funciona sin conexión una vez cargada la página.
+</footer>
+
+<script>
+"use strict";
+/* =====================================================================
+   1. ANALIZADOR DE EXPRESIONES  ->  función JavaScript
+   ===================================================================== */
+const FUNCS = {
+  sin:Math.sin, sen:Math.sin, cos:Math.cos, tan:Math.tan, tg:Math.tan,
+  cot:x=>1/Math.tan(x), sec:x=>1/Math.cos(x), csc:x=>1/Math.sin(x),
+  asin:Math.asin, arcsen:Math.asin, acos:Math.acos, arccos:Math.acos,
+  atan:Math.atan, arctan:Math.atan,
+  sinh:Math.sinh, senh:Math.sinh, cosh:Math.cosh, tanh:Math.tanh,
+  exp:Math.exp, ln:Math.log, log:Math.log, log10:Math.log10, log2:Math.log2,
+  sqrt:Math.sqrt, abs:Math.abs, sign:Math.sign,
+  floor:Math.floor, ceil:Math.ceil, round:Math.round
+};
+const CONSTS = { pi:Math.PI, PI:Math.PI, e:Math.E, E:Math.E };
+const VARS = { t:1, T:1, x:1, X:1 };      // la variable se puede escribir t o x
+
+function normalizar(s){          // signos tipográficos y coma decimal
+  return String(s).replace(/−/g,"-").replace(/[·×]/g,"*").replace(/²/g,"^2")
+    .replace(/³/g,"^3").replace(/π/g,"pi").replace(/(\d),(\d)/g,"$1.$2");
+}
+
+function tokenizar(s){
+  const t=[]; let i=0;
+  while(i<s.length){
+    const c=s[i];
+    if(/\s/.test(c)){ i++; continue; }
+    if(/[0-9.]/.test(c)){
+      let j=i; while(j<s.length && /[0-9.]/.test(s[j])) j++;
+      const v=Number(s.slice(i,j));
+      if(!isFinite(v)) throw new Error("número mal escrito: «"+s.slice(i,j)+"»");
+      t.push({t:"num", v:v}); i=j; continue;
+    }
+    if(/[A-Za-z_]/.test(c)){
+      let j=i; while(j<s.length && /[A-Za-z0-9_]/.test(s[j])) j++;
+      t.push({t:"id", v:s.slice(i,j)}); i=j; continue;
+    }
+    if("+-*/^()".includes(c)){ t.push({t:c}); i++; continue; }
+    throw new Error("carácter no reconocido: «"+c+"»");
+  }
+  // multiplicación implícita: 2t, 3sen(t), t(t+1), )( , 2(t+1), pi t
+  const out=[];
+  for(let k=0;k<t.length;k++){
+    out.push(t[k]);
+    const a=t[k], b=t[k+1];
+    if(!b) break;
+    const finVal = a.t==="num" || a.t===")" || (a.t==="id" && !FUNCS[a.v]);
+    const iniVal = b.t==="num" || b.t==="(" || b.t==="id";
+    if(finVal && iniVal) out.push({t:"*"});
+  }
+  return out;
+}
+
+function compilar(expr){
+  const tk=tokenizar(normalizar(expr)); let p=0;
+  if(!tk.length) throw new Error("falta la expresión");
+  const ver=()=>tk[p], com=t=>{ if(tk[p]&&tk[p].t===t){p++;return true;} return false; };
+
+  function suma(){
+    let n=producto();
+    for(;;){
+      if(com("+")){ const d=producto(), a=n; n=x=>a(x)+d(x); }
+      else if(com("-")){ const d=producto(), a=n; n=x=>a(x)-d(x); }
+      else return n;
+    }
+  }
+  function producto(){
+    let n=unario();
+    for(;;){
+      if(com("*")){ const d=unario(), a=n; n=x=>a(x)*d(x); }
+      else if(com("/")){ const d=unario(), a=n; n=x=>a(x)/d(x); }
+      else return n;
+    }
+  }
+  function unario(){
+    if(com("-")){ const a=unario(); return x=>-a(x); }
+    if(com("+")) return unario();
+    return potencia();
+  }
+  function potencia(){
+    const base=primario();
+    if(com("^")){ const ex=unario(); return x=>Math.pow(base(x),ex(x)); }
+    return base;
+  }
+  function primario(){
+    const t=ver();
+    if(!t) throw new Error("expresión incompleta");
+    if(t.t==="num"){ p++; const v=t.v; return ()=>v; }
+    if(t.t==="("){ p++; const n=suma(); if(!com(")")) throw new Error("falta «)»"); return n; }
+    if(t.t==="id"){
+      p++;
+      if(FUNCS[t.v]){
+        if(!com("(")) throw new Error("falta «(» tras "+t.v);
+        const arg=suma();
+        if(!com(")")) throw new Error("falta «)» tras "+t.v);
+        const f=FUNCS[t.v]; return x=>f(arg(x));
+      }
+      if(t.v in CONSTS){ const v=CONSTS[t.v]; return ()=>v; }
+      if(VARS[t.v]) return x=>x;
+      throw new Error("símbolo desconocido: «"+t.v+"»");
+    }
+    throw new Error("no esperaba «"+t.t+"»");
+  }
+  const f=suma();
+  if(p<tk.length) throw new Error("sobra texto al final de la expresión");
+  if(typeof f(0.7321)!=="number") throw new Error("la expresión no produce un número");
+  return f;
+}
+
+function evalNum(s){            // evalúa campos numéricos: admite pi/2, sqrt(2), 0,5…
+  const f=compilar(String(s)); const v=f(0);
+  if(!isFinite(v)) throw new Error("valor no finito: «"+s+"»");
+  return v;
+}
+
+/* =====================================================================
+   2. NÚCLEO NUMÉRICO: integrales, raíces y función de acumulación
+   ===================================================================== */
+// Cuadratura adaptativa de Simpson. Se detiene cuando la corrección es menor
+// que la tolerancia o cuando ya solo queda ruido de redondeo.
+function simpsonAdapt(f,a,b,tol){
+  const EPS=2.220446049250313e-16;
+  function seg(u,v,fu,fv){
+    const c=(u+v)/2, fc=f(c);
+    return {u:u,v:v,c:c,fu:fu,fc:fc,fv:fv,S:(v-u)/6*(fu+4*fc+fv),
+            E:(v-u)/6*(Math.abs(fu)+4*Math.abs(fc)+Math.abs(fv))};
+  }
+  function rec(s,tol,prof){
+    const iz=seg(s.u,s.c,s.fu,s.fc), de=seg(s.c,s.v,s.fc,s.fv);
+    const S2=iz.S+de.S, err=Math.abs(S2-s.S);
+    if(!isFinite(S2)){ if(prof>=12) return NaN; }
+    else if(prof>=40 || err<=15*tol || err<=64*EPS*(iz.E+de.E)) return S2+(S2-s.S)/15;
+    return rec(iz,tol/2,prof+1)+rec(de,tol/2,prof+1);
+  }
+  if(a===b) return 0;
+  // desplazamiento mínimo si f no está definida en los extremos
+  const eps=(b-a)*1e-10;
+  let A=a,B=b, fa=f(A), fb=f(B);
+  if(!isFinite(fa)){ A=a+eps; fa=f(A); }
+  if(!isFinite(fb)){ B=b-eps; fb=f(B); }
+  const v=rec(seg(A,B,fa,fb),tol,0);
+  return isFinite(v)? v : NaN;
+}
+
+// Vértices de una gráfica poligonal: "(0,2) (1,2) (2,4) …"
+function leerVertices(txt){
+  const re=/\(\s*([-+]?(?:\d+\.?\d*|\.\d+))\s*[,;]\s*([-+]?(?:\d+\.?\d*|\.\d+))\s*\)/g;
+  const V=[]; let m; const s=String(txt).replace(/−/g,"-");
+  while((m=re.exec(s))!==null) V.push([parseFloat(m[1]),parseFloat(m[2])]);
+  if(V.length<2) throw new Error("escribe al menos dos vértices con el formato (t, y)");
+  for(let i=1;i<V.length;i++)
+    if(!(V[i][0]>V[i-1][0])) throw new Error("las abscisas de los vértices deben ir en orden creciente");
+  return V;
+}
+
+// Función lineal a trozos que pasa por los vértices; fuera de ellos no está definida.
+function poligonal(V){
+  const n=V.length;
+  function f(t){
+    if(!(t>=V[0][0] && t<=V[n-1][0])) return NaN;
+    let i=1; while(i<n-1 && t>V[i][0]) i++;
+    const a=V[i-1], b=V[i];
+    return a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0]);
+  }
+  return { f:f, cortes:V.slice(1,n-1).map(p=>p[0]), t0:V[0][0], t1:V[n-1][0] };
+}
+
+// Integral con signo de a hasta b (admite a > b). «cortes» son los puntos
+// donde la función cambia de fórmula: allí se parte la integral.
+function integral(f,a,b,cortes){
+  if(a===b) return 0;
+  let sg=1, u=a, v=b; if(u>v){ u=b; v=a; sg=-1; }
+  const pts=[u];
+  if(cortes) cortes.forEach(c=>{ if(c>u && c<v) pts.push(c); });
+  pts.push(v); pts.sort((p,q)=>p-q);
+  let S=0;
+  for(let i=0;i<pts.length-1;i++) S+=simpsonAdapt(f,pts[i],pts[i+1],1e-12);
+  return sg*S;
+}
+
+// Puntos de [a,b] donde f cambia de signo (búsqueda por barrido y bisección).
+function raices(f,a,b){
+  const N=1500, r=[]; let ultPos=null, ultSig=0;
+  for(let i=0;i<=N;i++){
+    const u=a+(b-a)*i/N, fu=f(u), s=Math.sign(fu);
+    if(!isFinite(fu) || s===0) continue;
+    if(ultSig!==0 && s!==ultSig){
+      let lo=ultPos, hi=u;
+      for(let k=0;k<90;k++){
+        const m=(lo+hi)/2, sm=Math.sign(f(m));
+        if(sm===0){ lo=hi=m; break; }
+        if(sm===ultSig) lo=m; else hi=m;
+      }
+      r.push((lo+hi)/2);
+    }
+    ultPos=u; ultSig=s;
+  }
+  return r;
+}
+
+// Áreas geométricas entre la gráfica y el eje, de u a v (u <= v):
+// pos = área sobre el eje, neg = área bajo el eje, neto = pos - neg.
+function areasConSigno(f,u,v,cortes){
+  const rs = v>u ? raices(f,u,v) : [];
+  const pts=[u].concat(rs,[v]);
+  let pos=0, neg=0; const tramos=[];
+  for(let i=0;i<pts.length-1;i++){
+    const I=integral(f,pts[i],pts[i+1],cortes);
+    if(I>=0) pos+=I; else neg-=I;
+    tramos.push({u:pts[i], v:pts[i+1], I:I});
+  }
+  return {pos:pos, neg:neg, neto:pos-neg, tramos:tramos, raices:rs};
+}
+
+// Valores de F(x) = integral de a hasta x en los puntos de la malla xs.
+function acumulada(f,a,xs,cortes){
+  const F=new Array(xs.length);
+  F[0]=integral(f,a,xs[0],cortes);
+  for(let i=1;i<xs.length;i++) F[i]=F[i-1]+integral(f,xs[i-1],xs[i],cortes);
+  return F;
+}
+
+// Cociente incremental de F en x: [F(x+h) - F(x)]/h = promedio de f en la franja.
+function cociente(f,x,h,cortes){ return integral(f,x,x+h,cortes)/h; }
+
+// Movimiento rectilíneo con velocidad v, posición inicial s0, hasta el instante t.
+function movimiento(v,s0,t,cortes){
+  const A=areasConSigno(v,0,t,cortes);
+  return { s:s0+A.neto, despl:A.neto, dist:A.pos+A.neg, avance:A.pos, retro:A.neg,
+           tramos:A.tramos, raices:A.raices };
+}
+
+/* =====================================================================
+   3. ASIGNACIÓN INDIVIDUAL  (misma regla que la clave del taller)
+   ===================================================================== */
+const BANCO_P=[
+ "(0,2) (2,2) (4,-2) (6,-2) (8,2)",
+ "(0,-2) (2,-2) (4,2) (6,2) (8,-2)",
+ "(0,-2) (2,2) (4,2) (6,-2) (8,-2)",
+ "(0,4) (3,-2) (5,-2) (8,4)",
+ "(0,-4) (3,2) (5,2) (8,-4)",
+ "(0,2) (1,2) (3,-2) (5,-2) (7,2) (8,2)",
+ "(0,-2) (2,2) (3,2) (5,-2) (8,-2)",
+ "(0,1) (1,2) (3,-2) (4,-2) (6,2) (8,2)"
+];
+const BANCO_F=[
+ {f:"2t+1",    t:"f(t) = 2t + 1",   a:"0",  x0:"1", v:["-1","4"]},
+ {f:"3t^2",    t:"f(t) = 3t²",      a:"1",  x0:"2", v:["0","3.5"]},
+ {f:"4-2t",    t:"f(t) = 4 − 2t",   a:"0",  x0:"1", v:["-1","5"]},
+ {f:"t^2-2t",  t:"f(t) = t² − 2t",  a:"0",  x0:"3", v:["-1","4.5"]},
+ {f:"6t-3t^2", t:"f(t) = 6t − 3t²", a:"0",  x0:"1", v:["-1","3"]},
+ {f:"t^2+1",   t:"f(t) = t² + 1",   a:"-1", x0:"1", v:["-2","3"]},
+ {f:"3-t",     t:"f(t) = 3 − t",    a:"1",  x0:"2", v:["0","6"]}
+];
+const BANCO_M=[
+ {v:"6t^2-24t+18",  t:"v(t) = 6t² − 24t + 18",  T:"4", s0:"2"},
+ {v:"3t^2-18t+24",  t:"v(t) = 3t² − 18t + 24",  T:"5", s0:"1"},
+ {v:"6t^2-18t+12",  t:"v(t) = 6t² − 18t + 12",  T:"3", s0:"0"},
+ {v:"6t^2-42t+60",  t:"v(t) = 6t² − 42t + 60",  T:"6", s0:"0"},
+ {v:"6t^2-30t+36",  t:"v(t) = 6t² − 30t + 36",  T:"4", s0:"1"},
+ {v:"3t^2-24t+36",  t:"v(t) = 3t² − 24t + 36",  T:"7", s0:"0"},
+ {v:"-3t^2+18t-24", t:"v(t) = −3t² + 18t − 24", T:"5", s0:"20"},
+ {v:"-6t^2+18t-12", t:"v(t) = −6t² + 18t − 12", T:"3", s0:"6"}
+];
+function asignar(c){
+  c=parseInt(c,10);
+  return { iP:Math.floor(c/17)%8, iF:Math.floor(c/62)%7, iM:Math.floor(c/29)%8 };
+}
+
+/* =====================================================================
+   4. ESTADO Y CONTROLES
+   ===================================================================== */
+const $=id=>document.getElementById(id);
+const PRE_A=[
+  ["t^2-5t+4","0","5","0"], ["t^3-3t","-2","2","0"], ["12sen(pi t/6)","0","18","0"],
+  ["2sen(pi t/2)","-1","5","2"], ["0.8(t-1)(t-3.5)","0","4.5","0"],
+  ["1/(1+t^2)","-3","3","0"], ["exp(-t^2)","-2.5","2.5","0"], ["cos(t)","0","2pi","0"]
+];
+const PRE_V=[
+  ["Ejemplo de las notas","(0,2) (1,2) (2,4) (3,0) (5,-2) (6,-2) (7,0)"],
+  ["Dos triángulos","(0,0) (2,4) (4,0) (6,-2) (8,0)"],
+  ["Meseta","(0,-1) (2,3) (5,3) (7,-1) (8,-1)"]
+];
+const PRE_M=[
+  ["t^2-5t+4","5","1"], ["3t^2-12t+9","4","3"], ["14.7-9.8t","4.19","24.5"],
+  ["1.2t-0.02t^2","30","0"], ["2sen(pi t/2)","6","0"], ["cos(t)","2pi","0"]
+];
+
+let aX=2, aCache={k:""}, aAnimId=null;
+let mT=0, mCache={k:""}, mAnimId=null;
+
+function chips(cont,lista,texto,titulo,alPulsar){
+  lista.forEach(it=>{
+    const b=document.createElement("button");
+    b.type="button"; b.textContent=texto(it); b.title=titulo(it);
+    b.onclick=()=>alPulsar(it);
+    cont.appendChild(b);
+  });
+}
+
+function leerAcum(){
+  const tipo=$("aTipo").value; let f, cortes=null, t0, t1, dom=null, V=null;
+  if(tipo==="poli"){
+    V=leerVertices($("aV").value);
+    const P=poligonal(V); f=P.f; cortes=P.cortes; t0=P.t0; t1=P.t1; dom=[t0,t1];
+  }else{
+    f=compilar($("aF").value);
+    t0=evalNum($("aT0").value); t1=evalNum($("aT1").value);
+    if(!(t1>t0)) throw new Error("en la ventana se requiere «desde» < «hasta»");
+  }
+  const a=evalNum($("aA").value);
+  if(dom && (a<dom[0] || a>dom[1]))
+    throw new Error("el límite inferior a debe estar entre "+plano(dom[0])+" y "+plano(dom[1]));
+  const h=evalNum($("aH").value);
+  if(h===0) throw new Error("el incremento h debe ser distinto de cero");
+  return {tipo:tipo,f:f,cortes:cortes,t0:t0,t1:t1,dom:dom,V:V,a:a,h:h};
+}
+
+function leerMov(){
+  const v=compilar($("mV").value);
+  const T=evalNum($("mT").value), s0=evalNum($("mS0").value);
+  if(!(T>0)) throw new Error("el tiempo final T debe ser positivo");
+  return {v:v,T:T,s0:s0};
+}
+
+function ajustarCamposAcum(){
+  const poli=$("aTipo").value==="poli";
+  $("fldAF").hidden=poli; $("aPresets").hidden=poli;
+  $("fldAV").hidden=!poli; $("aPresetsV").hidden=!poli;
+  $("filaVentana").hidden=poli;
+}
+
+/* =====================================================================
+   5. DIBUJO
+   ===================================================================== */
+function cssVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+function prepararLienzo(cv,alto){
+  const dpr=window.devicePixelRatio||1;
+  const w=cv.clientWidth||700;
+  cv.width=Math.round(w*dpr); cv.height=Math.round(alto*dpr);
+  cv.style.height=alto+"px";
+  const g=cv.getContext("2d");
+  g.setTransform(dpr,0,0,dpr,0,0);
+  g.clearRect(0,0,w,alto);
+  return {g:g,w:w,h:alto};
+}
+
+function fmt(v,d){                       // número con d decimales fijos
+  if(!isFinite(v)) return "—";
+  d=d===undefined?4:d;
+  if(Math.abs(v)<0.5*Math.pow(10,-d)) v=0;
+  const s=Math.abs(v)>=1e7 ? v.toExponential(4) : v.toFixed(d);
+  return s.replace("-","−");
+}
+function plano(v,d){                     // sin ceros de relleno, con signo ASCII (para campos)
+  if(!isFinite(v)) return "";
+  const p=Math.pow(10,d===undefined?6:d); let r=Math.round(v*p)/p;
+  if(r===0) r=0;
+  return String(r);
+}
+function corto(v,d){ const s=plano(v,d===undefined?4:d); return s===""?"—":s.replace("-","−"); }
+function lista(vs){                      // "1, 3 y 7"
+  const t=vs.map(v=>corto(v,4));
+  if(t.length<=1) return t.join("");
+  return t.slice(0,-1).join(", ")+" y "+t[t.length-1];
+}
+function pasoBonito(rango,n){
+  const bruto=rango/Math.max(1,n), p=Math.pow(10,Math.floor(Math.log10(bruto))), r=bruto/p;
+  return (r<=1?1:r<=2?2:r<=5?5:10)*p;
+}
+function decs(paso){ return Math.max(0,-Math.floor(Math.log10(paso)+1e-9)); }
+function pasoDesl(r){ return r<=20?0.01:(r<=200?0.1:pasoBonito(r,1000)); }
+const FUENTE="'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif";
+
+// Fondo, rejilla, marcas y ejes. Devuelve las funciones de escala.
+function marco(g,w,h,m,xr,yr,rej,etx,ety){
+  const W=w-m.L-m.R, H=h-m.T-m.B;
+  const PX=x=>m.L+(x-xr[0])/(xr[1]-xr[0])*W;
+  const PY=y=>m.T+(yr[1]-y)/(yr[1]-yr[0])*H;
+  const cl=cssVar("--linea"), ct=cssVar("--txt2"), ce=cssVar("--txt");
+  g.fillStyle=cssVar("--bg"); g.fillRect(0,0,w,h);
+  const px=pasoBonito(xr[1]-xr[0],Math.max(3,Math.floor(W/62)));
+  const py=pasoBonito(yr[1]-yr[0],Math.max(2,Math.floor(H/40)));
+  const dx=decs(px), dy=decs(py);
+  g.font="11px "+FUENTE; g.lineWidth=1;
+  g.textAlign="center"; g.textBaseline="top";
+  for(let k=Math.ceil(xr[0]/px-1e-9); k*px<=xr[1]+1e-9*px; k++){
+    const X=PX(k*px);
+    if(rej){ g.strokeStyle=cl; g.setLineDash([2,3]); g.beginPath(); g.moveTo(X,m.T); g.lineTo(X,h-m.B); g.stroke(); g.setLineDash([]); }
+    g.strokeStyle=ct; g.beginPath(); g.moveTo(X,h-m.B); g.lineTo(X,h-m.B+4); g.stroke();
+    g.fillStyle=ct; g.fillText(fmt(k*px,dx),X,h-m.B+6);
+  }
+  g.textAlign="right"; g.textBaseline="middle";
+  for(let k=Math.ceil(yr[0]/py-1e-9); k*py<=yr[1]+1e-9*py; k++){
+    const Y=PY(k*py);
+    if(rej){ g.strokeStyle=cl; g.setLineDash([2,3]); g.beginPath(); g.moveTo(m.L,Y); g.lineTo(w-m.R,Y); g.stroke(); g.setLineDash([]); }
+    g.strokeStyle=ct; g.beginPath(); g.moveTo(m.L-4,Y); g.lineTo(m.L,Y); g.stroke();
+    g.fillStyle=ct; g.fillText(fmt(k*py,dy),m.L-7,Y);
+  }
+  g.strokeStyle=ct; g.beginPath(); g.moveTo(m.L,m.T); g.lineTo(m.L,h-m.B); g.lineTo(w-m.R,h-m.B); g.stroke();
+  if(xr[0]<0 && xr[1]>0){ g.strokeStyle=ct; g.beginPath(); g.moveTo(PX(0),m.T); g.lineTo(PX(0),h-m.B); g.stroke(); }
+  if(yr[0]<0 && yr[1]>0){ g.strokeStyle=ce; g.lineWidth=1.3; g.beginPath(); g.moveTo(m.L,PY(0)); g.lineTo(w-m.R,PY(0)); g.stroke(); g.lineWidth=1; }
+  g.fillStyle=ct; g.font="italic 12px "+FUENTE;
+  if(etx){ g.textAlign="right"; g.textBaseline="bottom"; g.fillText(etx,w-m.R-3,h-m.B-4); }
+  if(ety){ g.textAlign="left"; g.textBaseline="top"; g.font="600 12px "+FUENTE; g.fillStyle=ce; g.fillText(ety,m.L+7,m.T+5); }
+  return {PX:PX,PY:PY,W:W,H:H};
+}
+function recortar(g,m,A){ g.save(); g.beginPath(); g.rect(m.L,m.T,A.W,A.H); g.clip(); }
+
+function trazo(g,F,u,v,A,n,color,ancho,dash){
+  g.strokeStyle=color; g.lineWidth=ancho||2; g.setLineDash(dash||[]); g.lineJoin="round"; g.beginPath();
+  let pen=false;
+  for(let i=0;i<=n;i++){
+    const x=u+(v-u)*i/n, y=F(x);
+    if(!isFinite(y)){ pen=false; continue; }
+    if(!pen){ g.moveTo(A.PX(x),A.PY(y)); pen=true; } else g.lineTo(A.PX(x),A.PY(y));
+  }
+  g.stroke(); g.setLineDash([]);
+}
+function trazoDatos(g,xs,ys,A,color,ancho,hasta,dash){
+  g.strokeStyle=color; g.lineWidth=ancho||2; g.setLineDash(dash||[]); g.lineJoin="round"; g.beginPath();
+  let pen=false;
+  for(let i=0;i<xs.length;i++){
+    if(hasta!==undefined && xs[i]>hasta+1e-12) break;
+    if(!isFinite(ys[i])){ pen=false; continue; }
+    if(!pen){ g.moveTo(A.PX(xs[i]),A.PY(ys[i])); pen=true; } else g.lineTo(A.PX(xs[i]),A.PY(ys[i]));
+  }
+  g.stroke(); g.setLineDash([]);
+}
+function relleno(g,f,u,v,A,estilo){      // región entre la curva y el eje, de u a v
+  if(!(v>u)) return;
+  const n=Math.max(8,Math.ceil((A.PX(v)-A.PX(u))/1.5));
+  g.beginPath(); g.moveTo(A.PX(u),A.PY(0));
+  for(let i=0;i<=n;i++){ const x=u+(v-u)*i/n; let y=f(x); if(!isFinite(y)) y=0; g.lineTo(A.PX(x),A.PY(y)); }
+  g.lineTo(A.PX(v),A.PY(0)); g.closePath(); g.fillStyle=estilo; g.fill();
+}
+function trama(g,color,fondo){           // rayado para las áreas bajo el eje
+  const c=document.createElement("canvas"); c.width=8; c.height=8;
+  const q=c.getContext("2d");
+  q.fillStyle=fondo; q.fillRect(0,0,8,8);
+  q.strokeStyle=color; q.lineWidth=1.3; q.beginPath();
+  q.moveTo(-2,6); q.lineTo(6,-2); q.moveTo(2,10); q.lineTo(10,2); q.stroke();
+  return g.createPattern(c,"repeat");
+}
+function linea(g,x1,y1,x2,y2,color,ancho,dash){
+  g.strokeStyle=color; g.lineWidth=ancho||1; g.setLineDash(dash||[]);
+  g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke(); g.setLineDash([]);
+}
+function punto(g,X,Y,color,r){
+  g.beginPath(); g.arc(X,Y,r||4.5,0,2*Math.PI); g.fillStyle=color; g.fill();
+  g.lineWidth=1.5; g.strokeStyle=cssVar("--bg"); g.stroke();
+}
+function rotulo(g,txt,X,Y,color,alin,base){
+  g.font="600 12px "+FUENTE; g.textAlign=alin||"left"; g.textBaseline=base||"middle";
+  const w=g.measureText(txt).width, x0=alin==="right"?X-w:(alin==="center"?X-w/2:X);
+  const y0=base==="top"?Y:(base==="bottom"?Y-14:Y-7);
+  g.globalAlpha=.82; g.fillStyle=cssVar("--bg"); g.fillRect(x0-3,y0-1,w+6,16); g.globalAlpha=1;
+  g.fillStyle=color; g.fillText(txt,X,Y);
+}
+function rango(vals,incluirCero){
+  let lo=Infinity, hi=-Infinity;
+  vals.forEach(v=>{ if(isFinite(v)){ if(v<lo)lo=v; if(v>hi)hi=v; } });
+  if(!isFinite(lo)){ lo=-1; hi=1; }
+  if(incluirCero){ if(lo>0)lo=0; if(hi<0)hi=0; }
+  lo=Math.max(lo,-1e6); hi=Math.min(hi,1e6);
+  if(hi-lo<1e-9){ hi+=1; lo-=1; }
+  const pad=(hi-lo)*0.1;
+  return [lo-pad,hi+pad];
+}
+function altoLienzo(cv,grande,chico){ return (cv.clientWidth||700)<520 ? chico : grande; }
+function cajas(id,filas){
+  $(id).innerHTML=filas.map(r=>'<div class="v '+(r[2]||"")+'"><div class="k">'+r[0]+
+    '</div><div class="n">'+r[1]+"</div></div>").join("");
+}
+
+/* ---------- 5.1 Pestaña «Acumulación» ---------- */
+function dibujarAcum(){
+  let st;
+  try{ st=leerAcum(); $("aErr").innerHTML=""; }
+  catch(e){ $("aErr").innerHTML='<div class="aviso err">⚠ '+e.message+"</div>"; return; }
+  const f=st.f, cortes=st.cortes, t0=st.t0, t1=st.t1, a=st.a, h=st.h;
+
+  const sl=$("aXs");
+  sl.min=t0; sl.max=t1; sl.step=pasoDesl(t1-t0);
+  if(!isFinite(aX)) aX=(t0+t1)/2;
+  if(aX<t0) aX=t0; if(aX>t1) aX=t1;
+  sl.value=aX; $("aXeti").textContent=corto(aX);
+  if(document.activeElement!==$("aXn")) $("aXn").value=plano(aX);
+  const x=aX;
+
+  const key=[st.tipo, st.tipo==="poli"?$("aV").value:$("aF").value, t0, t1, a].join("|");
+  if(aCache.k!==key){
+    const N=360, xs=[]; for(let i=0;i<=N;i++) xs.push(t0+(t1-t0)*i/N);
+    const fy=xs.map(f);
+    aCache={k:key, xs:xs, F:acumulada(f,a,xs,cortes), yr1:rango(fy,true), rs:raices(f,t0,t1)};
+    aCache.yr2=rango(aCache.F,true);
+  }
+  const xs=aCache.xs, F=aCache.F, rej=$("aVerRej").checked;
+  const fx=f(x), Fx=integral(f,a,x,cortes);
+  const u=Math.min(a,x), v=Math.max(a,x);
+  const AR=areasConSigno(f,u,v,cortes);
+  const xh=x+h, enDom=!st.dom || (xh>=st.dom[0]-1e-12 && xh<=st.dom[1]+1e-12);
+  const verFr=$("aVerFr").checked && enDom, verTg=$("aVerTg").checked;
+  const q=enDom ? cociente(f,x,h,cortes) : NaN, Fxh=Fx+q*h;
+
+  const cRojo=cssVar("--rojo"), cAzul=cssVar("--azul"), cOcre=cssVar("--ocre"),
+        cVerde=cssVar("--verde-osc"), cTxt=cssVar("--txt"), cTxt2=cssVar("--txt2");
+  const m={L:52,R:14,T:12,B:24};
+
+  /* --- lienzo 1: la función que se acumula --- */
+  let L=prepararLienzo($("aCv1"),altoLienzo($("aCv1"),290,215)), g=L.g, w=L.w, hh=L.h;
+  let A=marco(g,w,hh,m,[t0,t1],aCache.yr1,rej,"t","y = f(t)");
+  recortar(g,m,A);
+  const pNeg=trama(g,cRojo,cssVar("--rojo-claro")), cPos=cssVar("--verde-claro");
+  AR.tramos.forEach(tr=>relleno(g,f,Math.max(tr.u,t0),Math.min(tr.v,t1),A,tr.I>=0?cPos:pNeg));
+  if(verFr){ g.globalAlpha=.75; relleno(g,f,Math.max(Math.min(x,xh),t0),Math.min(Math.max(x,xh),t1),A,cOcre); g.globalAlpha=1; }
+  if(st.V){
+    g.strokeStyle=cRojo; g.lineWidth=2.4; g.lineJoin="round"; g.beginPath();
+    st.V.forEach((p,i)=>{ if(i) g.lineTo(A.PX(p[0]),A.PY(p[1])); else g.moveTo(A.PX(p[0]),A.PY(p[1])); });
+    g.stroke();
+  }else trazo(g,f,t0,t1,A,600,cRojo,2.4);
+  if(a>=t0 && a<=t1) linea(g,A.PX(a),m.T,A.PX(a),hh-m.B,cTxt2,1.2,[5,4]);
+  linea(g,A.PX(x),m.T,A.PX(x),hh-m.B,cTxt,1,[2,3]);
+  if(isFinite(fx)){ linea(g,A.PX(x),A.PY(0),A.PX(x),A.PY(fx),cTxt,2); punto(g,A.PX(x),A.PY(fx),cRojo); }
+  g.restore();
+  if(a>=t0 && a<=t1) rotulo(g,"a",A.PX(a)+5,hh-m.B-9,cTxt2);
+  rotulo(g,"x",A.PX(x)+5,m.T+30,cTxt);
+  rotulo(g,(w<480?"acumulado: ":"acumulado entre a y x: ")+fmt(Fx,4),w-m.R-6,m.T+6,cAzul,"right","top");
+
+  /* --- lienzo 2: la función de acumulación --- */
+  L=prepararLienzo($("aCv2"),altoLienzo($("aCv2"),290,215)); g=L.g; w=L.w; hh=L.h;
+  const yr2=aCache.yr2;
+  A=marco(g,w,hh,m,[t0,t1],yr2,rej,"x","y = F(x)");
+  recortar(g,m,A);
+  trazoDatos(g,xs,F,A,cAzul,2.4);
+  if(verFr && isFinite(q)){
+    linea(g,A.PX(t0),A.PY(Fx+q*(t0-x)),A.PX(t1),A.PY(Fx+q*(t1-x)),cOcre,1.6);
+    linea(g,A.PX(x),A.PY(Fx),A.PX(xh),A.PY(Fx),cOcre,1.2,[4,3]);
+    linea(g,A.PX(xh),A.PY(Fx),A.PX(xh),A.PY(Fxh),cOcre,1.2,[4,3]);
+    punto(g,A.PX(xh),A.PY(Fxh),cOcre,3.8);
+  }
+  if(verTg && isFinite(fx)){
+    const d=(t1-t0)*0.2;
+    linea(g,A.PX(x-d),A.PY(Fx-fx*d),A.PX(x+d),A.PY(Fx+fx*d),cVerde,2.2);
+  }
+  linea(g,A.PX(x),m.T,A.PX(x),hh-m.B,cTxt,1,[2,3]);
+  if(isFinite(Fx)) punto(g,A.PX(x),A.PY(Fx),cAzul,5);
+  g.restore();
+  if(isFinite(Fx)) rotulo(g,"F(x) = "+fmt(Fx,4),w-m.R-6,m.T+6,cAzul,"right","top");
+  if(verTg && isFinite(fx)) rotulo(g,"F′(x) = f(x) = "+fmt(fx,4),w-m.R-6,m.T+24,cVerde,"right","top");
+
+  /* --- números --- */
+  cajas("aRes",[
+    ["x", fmt(x,4), ""],
+    ["f(x) · altura de f en x", fmt(fx,4), "E"],
+    ["F(x) = ∫<sub>a</sub><sup>x</sup> f(t) dt · acumulado", fmt(Fx,4), "R"],
+    ["Área sobre el eje, entre a y x", fmt(AR.pos,4), "L"],
+    ["Área bajo el eje, entre a y x", fmt(AR.neg,4), "E"],
+    ["Cociente [F(x+h) − F(x)]/h, h = "+corto(h,6), fmt(q,6), "I"],
+    ["Cociente − f(x)", fmt(q-fx,6), "I"]
+  ]);
+
+  /* --- lectura --- */
+  let av="";
+  if(x<a) av+='<div class="aviso">x está a la izquierda de a. Entonces ∫<sub>a</sub><sup>x</sup> f(t) dt = −∫<sub>x</sub><sup>a</sup> f(t) dt: '+
+    "las áreas que se muestran son las de la región entre x y a, y F(x) es su diferencia con el signo cambiado.</div>";
+  if(isFinite(fx)){
+    if(Math.abs(fx)<1e-9) av+='<div class="aviso ok">En x = '+corto(x)+" se tiene <b>f(x) = 0</b>: la recta tangente a la gráfica de F es horizontal. "+
+      "x es un punto crítico de F.</div>";
+    else if(fx>0) av+='<div class="aviso ok">En x = '+corto(x)+" la función f es <b>positiva</b>: al avanzar x se <b>suma</b> área y F <b>crece</b>, "+
+      "con pendiente F′(x) = f(x) = "+fmt(fx,4)+".</div>";
+    else av+='<div class="aviso ok">En x = '+corto(x)+" la función f es <b>negativa</b>: al avanzar x se <b>resta</b> área y F <b>decrece</b>, "+
+      "con pendiente F′(x) = f(x) = "+fmt(fx,4)+".</div>";
+  }
+  if(aCache.rs.length) av+='<div class="aviso">En esta ventana f cambia de signo en t = '+lista(aCache.rs)+
+    ". Allí F′ = f = 0. Decide con el signo de f, antes y después, si F tiene un máximo o un mínimo local.</div>";
+  if(verFr && isFinite(q)) av+='<div class="aviso">Franja entre x y x + h: F(x + h) − F(x) = '+fmt(q*h,6)+
+    " es su área con signo. Al dividirla por h = "+corto(h,6)+" se obtiene el <b>valor promedio de f en la franja</b>, "+fmt(q,6)+
+    ". Cuando h → 0 ese promedio tiende a f(x) = "+fmt(fx,4)+": eso afirma el Primer Teorema Fundamental.</div>";
+  if(!enDom) av+='<div class="aviso err">x + h queda fuera del intervalo donde está definida la gráfica: no se calcula el cociente incremental.</div>';
+  $("aAvisos").innerHTML=av;
+
+  /* --- tabla --- */
+  const paso=pasoBonito(t1-t0,16);
+  let filas="<thead><tr><th>x</th><th>f(x)</th><th>F(x) = ∫<sub>a</sub><sup>x</sup> f(t) dt</th></tr></thead><tbody>";
+  for(let k=Math.ceil(t0/paso-1e-9); k*paso<=t1+1e-9*paso; k++){
+    const xv=k*paso;
+    filas+="<tr><td>"+fmt(xv,decs(paso))+"</td><td>"+fmt(f(xv),4)+"</td><td>"+fmt(integral(f,a,xv,cortes),4)+"</td></tr>";
+  }
+  $("aTbl").innerHTML=filas+"</tbody>";
+}
+
+/* ---------- 5.2 Pestaña «Movimiento» ---------- */
+function dibujarMov(){
+  let st;
+  try{ st=leerMov(); $("mErr").innerHTML=""; }
+  catch(e){ $("mErr").innerHTML='<div class="aviso err">⚠ '+e.message+"</div>"; return; }
+  const v=st.v, T=st.T, s0=st.s0;
+
+  const sl=$("mTs");
+  sl.min=0; sl.max=T; sl.step=pasoDesl(T);
+  if(!isFinite(mT) || mT<0) mT=0; if(mT>T) mT=T;
+  sl.value=mT; $("mTeti").textContent=corto(mT);
+  if(document.activeElement!==$("mTn")) $("mTn").value=plano(mT);
+  const t=mT;
+
+  const key=[$("mV").value,T,s0].join("|");
+  if(mCache.k!==key){
+    const N=360, ts=[]; for(let i=0;i<=N;i++) ts.push(T*i/N);
+    const vy=ts.map(v), S=acumulada(v,0,ts,null).map(z=>s0+z);
+    const D=acumulada(z=>Math.abs(v(z)),0,ts,null);
+    const todo=movimiento(v,s0,T,null);
+    mCache={k:key, ts:ts, S:S, D:D, vy:vy, yrV:rango(vy,true), todo:todo, rs:todo.raices};
+  }
+  const ts=mCache.ts, S=mCache.S, D=mCache.D, rej=$("mVerRej").checked;
+  const verS=$("mVerS").checked, verD=$("mVerD").checked;
+  const M=movimiento(v,s0,t,null), vt=v(t);
+
+  const cRojo=cssVar("--rojo"), cAzul=cssVar("--azul"), cOcre=cssVar("--ocre"),
+        cVerde=cssVar("--verde"), cTxt=cssVar("--txt"), cTxt2=cssVar("--txt2");
+
+  /* --- lienzo 0: la recta por la que se mueve la partícula --- */
+  let L=prepararLienzo($("mCv0"),160), g=L.g, w=L.w, hh=L.h;
+  g.fillStyle=cssVar("--bg"); g.fillRect(0,0,w,hh);
+  const mp={L:52,R:22}, yA=hh-34;
+  const rS=rango(S,false), PS=s=>mp.L+(s-rS[0])/(rS[1]-rS[0])*(w-mp.L-mp.R);
+  const ps=pasoBonito(rS[1]-rS[0],Math.max(3,Math.floor((w-mp.L-mp.R)/62))), ds=decs(ps);
+  linea(g,mp.L-10,yA,w-mp.R+10,yA,cTxt,1.4);
+  g.font="11px "+FUENTE; g.textAlign="center"; g.textBaseline="top";
+  for(let k=Math.ceil(rS[0]/ps-1e-9); k*ps<=rS[1]+1e-9*ps; k++){
+    const X=PS(k*ps);
+    linea(g,X,yA-4,X,yA+4,cTxt2,1);
+    g.fillStyle=cTxt2; g.fillText(fmt(k*ps,ds),X,yA+7);
+  }
+  g.font="italic 12px "+FUENTE; g.textAlign="right"; g.textBaseline="bottom"; g.fillStyle=cTxt2;
+  g.fillText("posición s (m)",w-mp.R+10,hh-2);
+  // recorrido: un nivel por cada tramo entre cambios de sentido
+  const pb=[s0]; M.tramos.forEach(tr=>pb.push(pb[pb.length-1]+tr.I));
+  const nivel=k=>yA-34-(k%6)*13;
+  for(let k=0;k<M.tramos.length;k++){
+    const X1=PS(pb[k]), X2=PS(pb[k+1]), Y=nivel(k), der=pb[k+1]>=pb[k];
+    const col=der?cVerde:cRojo;
+    if(k>0) linea(g,X1,nivel(k-1),X1,Y,cTxt2,1,[2,2]);
+    linea(g,X1,Y,X2,Y,col,3);
+    if(Math.abs(X2-X1)>7 && k<M.tramos.length-1){
+      const sgn=der?1:-1; g.fillStyle=col; g.beginPath();
+      g.moveTo(X2,Y); g.lineTo(X2-7*sgn,Y-4); g.lineTo(X2-7*sgn,Y+4); g.closePath(); g.fill();
+    }
+  }
+  linea(g,PS(s0),yA-9,PS(s0),yA+9,cTxt,2);
+  rotulo(g,"s(0)",PS(s0),yA-10,cTxt,"center","bottom");
+  const kAct=Math.max(0,M.tramos.length-1), Xp=PS(M.s), Yp=nivel(kAct);
+  linea(g,Xp,Yp,Xp,yA,cAzul,1,[2,3]);
+  punto(g,Xp,Yp,cAzul,7);
+  rotulo(g,"s = "+fmt(M.s,3)+" m",Math.min(Math.max(Xp,mp.L+40),w-mp.R-40),Yp-10,cAzul,"center","bottom");
+
+  /* --- lienzo 1: la velocidad --- */
+  const m={L:52,R:14,T:12,B:24};
+  L=prepararLienzo($("mCv1"),altoLienzo($("mCv1"),260,205)); g=L.g; w=L.w; hh=L.h;
+  let A=marco(g,w,hh,m,[0,T],mCache.yrV,rej,"t (s)","v(t) (m/s)");
+  recortar(g,m,A);
+  const pNeg=trama(g,cRojo,cssVar("--rojo-claro")), cPos=cssVar("--verde-claro");
+  M.tramos.forEach(tr=>relleno(g,v,tr.u,tr.v,A,tr.I>=0?cPos:pNeg));
+  trazo(g,v,0,T,A,600,cRojo,2.4);
+  linea(g,A.PX(t),m.T,A.PX(t),hh-m.B,cTxt,1,[2,3]);
+  if(isFinite(vt)){ linea(g,A.PX(t),A.PY(0),A.PX(t),A.PY(vt),cTxt,2); punto(g,A.PX(t),A.PY(vt),cRojo); }
+  M.tramos.forEach(tr=>{
+    if(A.PX(tr.v)-A.PX(tr.u)<46 || Math.abs(tr.I)<1e-9) return;
+    const c=(tr.u+tr.v)/2;
+    rotulo(g,(tr.I>=0?"+":"")+fmt(tr.I,2),A.PX(c),A.PY(v(c)/2),tr.I>=0?cssVar("--verde-osc"):cRojo,"center","middle");
+  });
+  g.restore();
+  if(w>=480) rotulo(g,"desplazamiento hasta t: "+fmt(M.despl,4)+" m",w-m.R-6,m.T+6,cTxt,"right","top");
+
+  /* --- lienzo 2: posición y distancia --- */
+  const cv2=$("mCv2");
+  if(verS || verD){
+    cv2.parentElement.hidden=false;
+    L=prepararLienzo(cv2,altoLienzo(cv2,240,190)); g=L.g; w=L.w; hh=L.h;
+    const yr=rango((verS?S:[]).concat(verD?D:[]),true);
+    A=marco(g,w,hh,m,[0,T],yr,rej,"t (s)", verS&&verD?"posición s(t) y distancia (m)":(verS?"posición s(t) (m)":"distancia recorrida (m)"));
+    recortar(g,m,A);
+    if(verS){
+      linea(g,m.L,A.PY(s0),w-m.R,A.PY(s0),cTxt2,1,[5,4]);
+      trazoDatos(g,ts,S,A,cAzul,1.2,undefined,[3,3]);
+      trazoDatos(g,ts,S,A,cAzul,2.6,t);
+    }
+    if(verD){
+      trazoDatos(g,ts,D,A,cOcre,1.2,undefined,[3,3]);
+      trazoDatos(g,ts,D,A,cOcre,2.6,t);
+    }
+    linea(g,A.PX(t),m.T,A.PX(t),hh-m.B,cTxt,1,[2,3]);
+    if(verD) punto(g,A.PX(t),A.PY(M.dist),cOcre,4.5);
+    if(verS) punto(g,A.PX(t),A.PY(M.s),cAzul,5);
+    g.restore();
+    if(verS) rotulo(g,"s(0) = "+corto(s0),w-m.R-6,A.PY(s0)-3,cTxt2,"right","bottom");
+  }else cv2.parentElement.hidden=true;
+
+  /* --- números --- */
+  cajas("mRes",[
+    ["t (s)", fmt(t,4), ""],
+    ["v(t) · velocidad (m/s)", fmt(vt,4), "E"],
+    ["s(t) · posición (m)", fmt(M.s,4), "R"],
+    ["Desplazamiento ∫<sub>0</sub><sup>t</sup> v dt = s(t) − s(0)", fmt(M.despl,4), "R"],
+    ["Distancia recorrida ∫<sub>0</sub><sup>t</sup> |v| dt", fmt(M.dist,4), "I"],
+    ["Avance hacia la derecha", fmt(M.avance,4), "L"],
+    ["Retroceso hacia la izquierda", fmt(M.retro,4), "E"]
+  ]);
+
+  /* --- lectura --- */
+  let av="";
+  if(isFinite(vt)){
+    if(Math.abs(vt)<1e-9) av+='<div class="aviso ok">En t = '+corto(t)+" s la velocidad es <b>cero</b>: la partícula está en reposo instantáneo.</div>";
+    else av+='<div class="aviso ok">En t = '+corto(t)+" s la velocidad es <b>"+(vt>0?"positiva":"negativa")+
+      "</b>: la partícula se mueve hacia la <b>"+(vt>0?"derecha":"izquierda")+"</b>.</div>";
+  }
+  if(mCache.rs.length) av+='<div class="aviso">En [0, '+corto(T)+"] la velocidad cambia de signo en t = "+lista(mCache.rs)+
+    " s: en "+(mCache.rs.length>1?"esos instantes":"ese instante")+" la partícula cambia de sentido.</div>";
+  else av+='<div class="aviso">En [0, '+corto(T)+"] la velocidad no cambia de signo: la partícula no se devuelve, y la distancia "+
+    "recorrida es igual al valor absoluto del desplazamiento.</div>";
+  av+='<div class="aviso">Hasta t = '+corto(t)+" s la partícula avanzó "+fmt(M.avance,4)+" m hacia la derecha y retrocedió "+
+    fmt(M.retro,4)+" m hacia la izquierda. El <b>desplazamiento</b> resta esas cantidades: "+fmt(M.despl,4)+
+    " m. La <b>distancia recorrida</b> las suma: "+fmt(M.dist,4)+" m.</div>";
+  $("mAvisos").innerHTML=av;
+
+  /* --- tabla de tramos en [0, T] --- */
+  const todo=mCache.todo; let pos=s0;
+  let filas="<thead><tr><th>Tramo</th><th>Sentido</th><th>∫ v dt (m)</th><th>Posición al final (m)</th></tr></thead><tbody>";
+  todo.tramos.forEach(tr=>{
+    pos+=tr.I;
+    filas+="<tr><td>["+corto(tr.u)+", "+corto(tr.v)+"]</td><td>"+(tr.I>=0?"→ derecha":"← izquierda")+"</td><td>"+
+      fmt(tr.I,4)+"</td><td>"+fmt(pos,4)+"</td></tr>";
+  });
+  filas+="<tr><td colspan='2'><b>Desplazamiento</b> (suma con signo)</td><td><b>"+fmt(todo.despl,4)+"</b></td><td></td></tr>"+
+         "<tr><td colspan='2'><b>Distancia</b> (suma de valores absolutos)</td><td><b>"+fmt(todo.dist,4)+"</b></td><td></td></tr>";
+  $("mTbl").innerHTML=filas+"</tbody>";
+}
+
+function dibujarActiva(){
+  const p=document.querySelector(".panel.on");
+  if(!p) return;
+  if(p.id==="p-acum") dibujarAcum();
+  if(p.id==="p-mov") dibujarMov();
+}
+
+/* =====================================================================
+   6. «MI ASIGNACIÓN»
+   ===================================================================== */
+function irA(pest){ document.querySelector('nav.tabs button[data-p="'+pest+'"]').click(); window.scrollTo({top:0,behavior:"smooth"}); }
+function detenerAnim(){
+  if(aAnimId){ clearInterval(aAnimId); aAnimId=null; $("aAnim").textContent="▶ Animar x"; }
+  if(mAnimId){ cancelAnimationFrame(mAnimId); mAnimId=null; $("mAnim").textContent="▶ Animar"; }
+}
+function cargarAcum(cfg){
+  detenerAnim();
+  $("aTipo").value=cfg.tipo;
+  if(cfg.tipo==="poli") $("aV").value=cfg.v;
+  else{ $("aF").value=cfg.f; $("aT0").value=cfg.t0; $("aT1").value=cfg.t1; }
+  $("aA").value=cfg.a;
+  if(cfg.h!==undefined) $("aH").value=cfg.h;
+  try{ aX=evalNum(cfg.x); }catch(e){ aX=NaN; }
+  ajustarCamposAcum();
+  irA("acum");
+}
+function cargarMov(cfg){
+  detenerAnim();
+  $("mV").value=cfg.v; $("mT").value=cfg.T; $("mS0").value=cfg.s0; mT=0;
+  irA("mov");
+}
+window.__cargarAcum=cargarAcum; window.__cargarMov=cargarMov;
+
+const ALMACEN="tfc-uis:";
+function guardar(k,v){ try{ localStorage.setItem(ALMACEN+k,v); }catch(e){} }
+function leer(k){ try{ return localStorage.getItem(ALMACEN+k); }catch(e){ return null; } }
+
+function mostrarAsignacion(){
+  const cod=$("codigo").value.replace(/\D/g,"");
+  if(cod.length<5){
+    $("salidaAsig").innerHTML='<div class="aviso err">Escribe tu código completo (7 dígitos).</div>';
+    return;
+  }
+  guardar("codigo",cod);
+  const k=asignar(cod);
+  const P=BANCO_P[k.iP], F=BANCO_F[k.iF], M=BANCO_M[k.iM];
+  const cfg1=JSON.stringify({tipo:"poli",v:P,a:"0",x:"0",h:"0.5"});
+  const cfg2=JSON.stringify({tipo:"formula",f:F.f,t0:F.v[0],t1:F.v[1],a:F.a,x:F.x0,h:"1"});
+  const cfg3=JSON.stringify({v:M.v,T:M.T,s0:M.s0});
+  const caja=(tit,cuerpo,cfg,fn,boton)=>
+    '<div class="asig-caja"><div class="cab"><span>'+tit+"</span>"+
+    '<button type="button" onclick=\'window.'+fn+"("+cfg+")'>"+boton+"</button>"+
+    '</div><div class="cuerpo">'+cuerpo+"</div></div>";
+  const verts=P.replace(/-/g,"−").replace(/\) \(/g,"), (");
+  const hecho=(leer("avance:"+cod)||"").split("");
+  const etapas=["Etapa 1","Etapa 2","Etapa 3","Etapa 4","Etapa 5"].map((e,i)=>
+    '<label class="chk"><input type="checkbox" data-etapa="'+i+'"'+(hecho[i]==="1"?" checked":"")+"> "+e+"</label>").join("");
+
+  $("salidaAsig").innerHTML=
+   '<div class="aviso ok">Código <b>'+cod+"</b> · datos individuales generados. Anótalos en tu hoja: son los que debes usar en el taller.</div>"+
+   caja("Ejercicio 1 · acumular una gráfica <small>(etapas 1 y 2)</small>",
+     "<p>La gráfica de <b>f</b> está formada por los segmentos de recta que unen, en este orden, los puntos</p>"+
+     '<div class="formula">'+verts+"</div>"+
+     "<p>Función de acumulación: <b>g(x) = ∫<sub>0</sub><sup>x</sup> f(t) dt</b>, con 0 ≤ x ≤ 8.</p>", cfg1,"__cargarAcum","Cargar en Acumulación")+
+   caja("Ejercicio 2 · la derivada de la función de acumulación <small>(etapa 3)</small>",
+     "<p><b>"+F.t+"</b>, límite inferior <b>a = "+F.a.replace("-","−")+"</b> y punto <b>x<sub>0</sub> = "+F.x0+"</b>.</p>"+
+     "<p>Función de acumulación: <b>F(x) = ∫<sub>a</sub><sup>x</sup> f(t) dt</b>.</p>", cfg2,"__cargarAcum","Cargar en Acumulación")+
+   caja("Ejercicio 3 · movimiento rectilíneo <small>(etapas 4 y 5)</small>",
+     "<p>Una partícula se mueve sobre una recta horizontal con velocidad <b>"+M.t+"</b> metros por segundo, "+
+     "para <b>0 ≤ t ≤ "+M.T+"</b> segundos. En t = 0 su posición es <b>s(0) = "+M.s0+"</b> m. El sentido positivo es hacia la derecha.</p>",
+     cfg3,"__cargarMov","Cargar en Movimiento")+
+   '<div class="card"><h2>Mi avance</h2><p style="margin:0 0 6px;font-size:.88rem;color:var(--txt2)">'+
+   "El taller está pensado para hacerlo por etapas, en días distintos. Marca las que ya terminaste: "+
+   "la marca se guarda solo en este navegador y no reemplaza la entrega en Moodle.</p>"+
+   '<div class="avance" id="avance">'+etapas+"</div></div>";
+
+  document.querySelectorAll("#avance input").forEach(c=>{
+    c.onchange=()=>{
+      const m=[...document.querySelectorAll("#avance input")].map(z=>z.checked?"1":"0").join("");
+      guardar("avance:"+cod,m);
+    };
+  });
+}
+
+/* =====================================================================
+   7. ENLACE DE CONTROLES
+   ===================================================================== */
+document.querySelectorAll("nav.tabs button").forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll("nav.tabs button").forEach(x=>x.setAttribute("aria-selected","false"));
+    b.setAttribute("aria-selected","true");
+    document.querySelectorAll(".panel").forEach(p=>p.classList.remove("on"));
+    $("p-"+b.dataset.p).classList.add("on");
+    detenerAnim();
+    dibujarActiva();
+  };
+});
+
+chips($("aPresets"),PRE_A,it=>it[0],it=>"f(t) = "+it[0]+" en ["+it[1]+", "+it[2]+"], a = "+it[3],it=>{
+  detenerAnim();
+  $("aF").value=it[0]; $("aT0").value=it[1]; $("aT1").value=it[2]; $("aA").value=it[3];
+  try{ aX=(evalNum(it[1])+evalNum(it[2]))/2; }catch(e){}
+  dibujarAcum();
+});
+chips($("aPresetsV"),PRE_V,it=>it[0],it=>it[1],it=>{ detenerAnim(); $("aV").value=it[1]; $("aA").value="0"; aX=0; dibujarAcum(); });
+chips($("mPresets"),PRE_M,it=>it[0],it=>"v(t) = "+it[0]+" en [0, "+it[1]+"], s(0) = "+it[2],it=>{
+  detenerAnim(); $("mV").value=it[0]; $("mT").value=it[1]; $("mS0").value=it[2]; mT=0; dibujarMov();
+});
+chips($("aHchips"),["1","0.5","0.1","0.01","0.001"],it=>"h = "+it,it=>"incremento h = "+it,it=>{ $("aH").value=it; dibujarAcum(); });
+
+["aF","aV","aT0","aT1","aA","aH"].forEach(id=>{ $(id).oninput=dibujarAcum; $(id).onchange=dibujarAcum; });
+["aVerFr","aVerTg","aVerRej"].forEach(id=>$(id).onchange=dibujarAcum);
+$("aTipo").onchange=()=>{ detenerAnim(); ajustarCamposAcum(); if($("aTipo").value==="poli") $("aA").value="0"; dibujarAcum(); };
+$("aXs").oninput=()=>{ aX=parseFloat($("aXs").value); dibujarAcum(); };
+$("aXn").oninput=()=>{ try{ aX=evalNum($("aXn").value); dibujarAcum(); }catch(e){} };
+$("aXn").onchange=()=>{ try{ aX=evalNum($("aXn").value); }catch(e){} $("aXn").blur(); dibujarAcum(); };
+$("aAnim").onclick=()=>{
+  if(aAnimId){ detenerAnim(); return; }
+  let st; try{ st=leerAcum(); }catch(e){ return; }
+  $("aAnim").textContent="⏸ Detener";
+  const paso=(st.t1-st.t0)/240;
+  if(aX>=st.t1-1e-9) aX=st.t0;
+  aAnimId=setInterval(()=>{
+    aX+=paso;
+    if(aX>=st.t1){ aX=st.t1; detenerAnim(); }
+    dibujarAcum();
+  },40);
+};
+
+["mV","mT","mS0"].forEach(id=>{ $(id).oninput=()=>{ detenerAnim(); dibujarMov(); }; $(id).onchange=dibujarMov; });
+["mVerS","mVerD","mVerRej"].forEach(id=>$(id).onchange=dibujarMov);
+$("mTs").oninput=()=>{ detenerAnim(); mT=parseFloat($("mTs").value); dibujarMov(); };
+$("mTn").oninput=()=>{ try{ mT=evalNum($("mTn").value); dibujarMov(); }catch(e){} };
+$("mTn").onchange=()=>{ try{ mT=evalNum($("mTn").value); }catch(e){} $("mTn").blur(); dibujarMov(); };
+$("mAnim").onclick=()=>{
+  if(mAnimId){ detenerAnim(); return; }
+  let st; try{ st=leerMov(); }catch(e){ return; }
+  $("mAnim").textContent="⏸ Detener";
+  if(mT>=st.T-1e-9) mT=0;
+  const dur=Math.min(14,Math.max(7,st.T*1.6))*1000, ini=performance.now()-mT/st.T*dur;
+  const cuadro=ahora=>{
+    mT=Math.min(st.T,(ahora-ini)/dur*st.T);
+    dibujarMov();
+    if(mT>=st.T){ mAnimId=null; $("mAnim").textContent="▶ Animar"; return; }
+    mAnimId=requestAnimationFrame(cuadro);
+  };
+  mAnimId=requestAnimationFrame(cuadro);
+};
+
+$("btnBuscar").onclick=mostrarAsignacion;
+$("codigo").onkeydown=e=>{ if(e.key==="Enter") mostrarAsignacion(); };
+$("btnTema").onclick=()=>{
+  const h=document.documentElement;
+  h.dataset.tema = h.dataset.tema==="oscuro" ? "claro" : "oscuro";
+  dibujarActiva();
+};
+window.addEventListener("resize",dibujarActiva);
+
+ajustarCamposAcum();
+(function(){ const c=leer("codigo"); if(c){ $("codigo").value=c; mostrarAsignacion(); } })();
+dibujarAcum();
+</script>
+</body>
+</html>
